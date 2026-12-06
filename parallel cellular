@@ -1,0 +1,66 @@
+#parallel cellular
+
+import random
+
+def fitness(x):
+    return (x - 3) ** 2
+
+# Initialize a 3x3 grid of cells
+grid = [
+    [random.uniform(-10, 10) for _ in range(3)]
+    for _ in range(3)
+]
+
+for iteration in range(100):
+
+    # Snapshot of the current grid
+    old_grid = [row[:] for row in grid]
+
+    # Store all updated solutions separately
+    new_grid = [row[:] for row in grid]
+
+    for i in range(3):
+        for j in range(3):
+
+            neighbors = []
+
+            # Find Moore neighborhood
+            for di in [-1, 0, 1]:
+                for dj in [-1, 0, 1]:
+
+                    ni = i + di
+                    nj = j + dj
+
+                    if (0 <= ni < 3 and
+                        0 <= nj < 3 and
+                        (di != 0 or dj != 0)):
+
+                        neighbors.append(old_grid[ni][nj])
+
+            # Find best neighboring cell
+            best_neighbor = min(neighbors, key=fitness)
+
+            # Move current cell towards best neighbor
+            current = old_grid[i][j]
+
+            candidate = (
+                current
+                + random.random() * (best_neighbor - current)
+                + random.uniform(-0.1, 0.1)
+            )
+
+            # Keep the better solution
+            if fitness(candidate) < fitness(current):
+                new_grid[i][j] = candidate
+
+    # Update all cells together
+    grid = new_grid
+
+# Find the best cell
+best = min(
+    [x for row in grid for x in row],
+    key=fitness
+)
+
+print("Best solution:", best)
+print("Minimum fitness:", fitness(best))
