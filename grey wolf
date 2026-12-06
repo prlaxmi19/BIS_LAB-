@@ -1,0 +1,54 @@
+#grey wolf
+
+import random
+
+def fitness(x):
+    return (x - 3) ** 2
+
+# Initialize wolves
+n = 10
+wolves = [random.uniform(-10, 10) for _ in range(n)]
+
+for iteration in range(100):
+
+    # Sort wolves according to fitness
+    wolves.sort(key=fitness)
+
+    alpha = wolves[0]
+    beta = wolves[1]
+    delta = wolves[2]
+
+    # Control parameter decreases from 2 to 0
+    a = 2 - 2 * iteration / 100
+
+    new_wolves = []
+
+    for wolf in wolves:
+
+        positions = []
+
+        # Follow alpha, beta and delta
+        for leader in [alpha, beta, delta]:
+
+            r1 = random.random()
+            r2 = random.random()
+
+            A = 2 * a * r1 - a
+            C = 2 * r2
+
+            D = abs(C * leader - wolf)
+            X = leader - A * D
+
+            positions.append(X)
+
+        # Average the three guided positions
+        new_wolf = sum(positions) / 3
+        new_wolves.append(new_wolf)
+
+    wolves = new_wolves
+
+# Best wolf
+best = min(wolves, key=fitness)
+
+print("Best solution:", best)
+print("Minimum fitness:", fitness(best))
