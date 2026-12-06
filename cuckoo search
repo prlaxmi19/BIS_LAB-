@@ -1,0 +1,39 @@
+#cuckoo 
+
+import random
+import math
+
+def fitness(x):
+    return (x - 3) ** 2
+
+# Generate random nests
+n = 10
+nests = [random.uniform(-10, 10) for _ in range(n)]
+
+pa = 0.25  # Probability of abandoning a nest
+
+for iteration in range(100):
+
+    for i in range(n):
+
+        # Generate a new solution using a Levy-like step
+        step = random.gauss(0, 1) / (
+            abs(random.gauss(0, 1)) ** (1 / 3) + 0.01
+        )
+
+        new_solution = nests[i] + 0.1 * step
+
+        # Keep the new solution if it is better
+        if fitness(new_solution) < fitness(nests[i]):
+            nests[i] = new_solution
+
+    # Abandon some nests and generate new solutions
+    for i in range(n):
+        if random.random() < pa:
+            nests[i] = random.uniform(-10, 10)
+
+# Find the best nest
+best = min(nests, key=fitness)
+
+print("Best solution:", best)
+print("Minimum fitness:", fitness(best))
