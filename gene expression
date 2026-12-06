@@ -1,0 +1,64 @@
+#gene expression 
+
+import random
+
+def fitness(x):
+    return (x - 3) ** 2
+
+# Gene expression: convert binary chromosome to x
+def express(chromosome):
+    value = int(chromosome, 2)
+
+    # Convert binary value into range [-10, 10]
+    x = -10 + (value / 65535) * 20
+
+    return x
+
+# Initialize population of binary chromosomes
+population_size = 10
+gene_length = 16
+
+population = [
+    ''.join(random.choice('01') for _ in range(gene_length))
+    for _ in range(population_size)
+]
+
+mutation_rate = 0.01
+
+for generation in range(100):
+
+    # Evaluate fitness after gene expression
+    population.sort(key=lambda c: fitness(express(c)))
+
+    # Selection: choose two best parents
+    parent1 = population[0]
+    parent2 = population[1]
+
+    # Crossover: single-point crossover
+    point = random.randint(1, gene_length - 1)
+
+    child = parent1[:point] + parent2[point:]
+
+    # Mutation: flip individual bits
+    child = list(child)
+
+    for i in range(gene_length):
+        if random.random() < mutation_rate:
+            child[i] = '1' if child[i] == '0' else '0'
+
+    child = ''.join(child)
+
+    # Replace the worst chromosome
+    population[-1] = child
+
+# Express and find the best solution
+best = min(
+    population,
+    key=lambda c: fitness(express(c))
+)
+
+best_solution = express(best)
+
+print("Best chromosome:", best)
+print("Expressed solution:", best_solution)
+print("Minimum fitness:", fitness(best_solution))
