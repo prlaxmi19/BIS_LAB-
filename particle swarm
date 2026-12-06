@@ -1,0 +1,46 @@
+#particle swarm
+
+import random
+
+def fitness(x):
+    return (x - 3) ** 2
+
+# Initialize particles
+n = 10
+positions = [random.uniform(-10, 10) for _ in range(n)]
+velocities = [0.0] * n
+
+pbest = positions.copy()
+gbest = min(pbest, key=fitness)
+
+# PSO parameters
+w = 0.5
+c1 = 1.5
+c2 = 1.5
+
+for iteration in range(100):
+
+    for i in range(n):
+
+        r1 = random.random()
+        r2 = random.random()
+
+        # Update velocity
+        velocities[i] = (
+            w * velocities[i]
+            + c1 * r1 * (pbest[i] - positions[i])
+            + c2 * r2 * (gbest - positions[i])
+        )
+
+        # Update position
+        positions[i] += velocities[i]
+
+        # Update personal best
+        if fitness(positions[i]) < fitness(pbest[i]):
+            pbest[i] = positions[i]
+
+    # Update global best
+    gbest = min(pbest, key=fitness)
+
+print("Best solution:", gbest)
+print("Minimum fitness:", fitness(gbest))
