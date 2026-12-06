@@ -1,0 +1,32 @@
+#GA
+import random
+
+# Objective function
+def fitness(x):
+    return (x - 3) ** 2
+
+# Initialize population
+population = [random.uniform(-10, 10) for _ in range(10)]
+
+for generation in range(100):
+
+    # Selection: choose the two best candidates
+    population.sort(key=fitness)
+    parent1 = population[0]
+    parent2 = population[1]
+
+    # Crossover: create a child
+    child = (parent1 + parent2) / 2
+
+    # Mutation: randomly modify the child
+    if random.random() < 0.2:
+        child += random.uniform(-1, 1)
+
+    # Replace the worst candidate
+    population[-1] = child
+
+# Find the best solution
+best = min(population, key=fitness)
+
+print("Best solution:", best)
+print("Minimum fitness:", fitness(best))
